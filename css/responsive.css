@@ -1,0 +1,112 @@
+@media (max-width: 960px) {
+  .hero-panel,
+  .lab-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-inner {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .brand-text {
+    font-size: 14.5px;
+  }
+
+  .theme-label {
+    display: none;
+  }
+
+  main {
+    padding: 16px 12px 56px;
+  }
+
+  .hero-panel {
+    padding: 16px;
+  }
+
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  #wrap {
+    height: min(52vh, 380px);
+    min-height: 270px;
+  }
+
+  .lab-toolbar select,
+  .lab-toolbar .seg,
+  .stepper-panel .seg,
+  #bLP {
+    width: 100%;
+  }
+
+  .lab-toolbar .seg button,
+  .stepper-panel .seg button {
+    flex: 1 1 0;
+    font-size: 12.5px;
+    padding: 7px 8px;
+  }
+
+  .stepper-panel {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .stepper {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stage-kbd-hint {
+    display: none;
+  }
+
+  button,
+  select,
+  input {
+    min-height: 40px;
+  }
+
+  .btn-sm {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .site-header,
+  .hero-actions,
+  .lab-toolbar,
+  .stepper-panel,
+  #labControlsRow {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .lab-section {
+    display: block !important;
+    page-break-inside: avoid;
+  }
+}

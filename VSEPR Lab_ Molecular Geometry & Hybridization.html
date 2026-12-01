@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VSEPR Lab: Molecular Geometry & Hybridization</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141b34;--line:#26305a;--tx:#e6ebff;--mu:#93a0cf;--cy:#4dd8ff;--bl:#4f7cff;--vi:#a678ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,Roboto,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#0b1020ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+nav b{color:var(--cy);margin-right:10px;white-space:nowrap;align-self:center}
+button,select,input{font:inherit;color:var(--tx);background:#1b2547;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer;transition:.2s}button:hover{border-color:var(--cy)}
+nav button{white-space:nowrap;background:none;border-color:transparent}
+nav button.on{background:linear-gradient(135deg,var(--bl),var(--vi));border-color:transparent}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 60px}
+section{display:none;animation:f .4s}section.on{display:block}@keyframes f{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:30px;margin:.2em 0;background:linear-gradient(90deg,var(--cy),var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:.2em 0 .6em;color:var(--cy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card.h{cursor:pointer}.card.h:hover{border-color:var(--vi)}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;background:#26305a;color:var(--cy);font-size:12px;margin:2px 3px 2px 0}
+.mu{color:var(--mu)}.big{font-size:22px;font-weight:700;color:var(--vi)}
+.det{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.open .det{display:block}
+#wrap{position:relative;height:min(62vh,480px);background:radial-gradient(#1a2552,#0b1020);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+#wrap canvas{display:block;width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.seg button.on{background:var(--bl)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.tw{overflow-x:auto}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--cy)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}.ok{background:#12603a!important}.no{background:#7a2336!important}
+.bar{height:6px;background:#26305a;border-radius:9px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--vi));border-radius:9px;transition:.3s}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px}
+</style></head><body>
+<nav><b>⬡ VSEPR Lab</b>
+<button data-t="home">Home</button><button data-t="hyb">Hybridization</button><button data-t="shapes">Molecular Shapes</button><button data-t="viz">3D Visualization</button><button data-t="tbl">Comparison Table</button><button data-t="quiz">Practice Quiz</button></nav>
+<main>
+<section id="home"><h1>See how lone pairs reshape molecules</h1>
+<p class="mu">Electron domains always arrange themselves in the electron-domain geometry. Lone pairs are invisible in the final molecular geometry, but they take up space and decide which shape you actually see. Explore sp, sp², sp³, sp³d and sp³d² in 3D.</p>
+<div class="grid" id="homeCards"></div></section>
+
+<section id="hyb"><h2>Hybridization Explorer & Learning Mode</h2><p class="mu">Click a card to learn how the orbitals mix, how domains arrange, and how lone pairs change the shape.</p><div class="grid" id="hybCards"></div></section>
+
+<section id="shapes"><h2>AXE Calculator</h2>
+<div class="card"><div class="row">Bonding domains (X) <input id="cn" type="number" min="0" max="8" value="4" style="width:70px"> Lone pairs (E) <input id="ce" type="number" min="0" max="8" value="1" style="width:70px"> <button id="cgo">Calculate</button></div><div id="cout" class="mu"></div></div>
+<h2 style="margin-top:22px">Molecular Shapes</h2><div class="grid" id="shapeCards"></div></section>
+
+<section id="viz"><h2>3D Visualization</h2>
+<div class="row"><select id="vs"></select>
+<span class="seg"><button id="mEl">Electron geometry</button><button id="mMo" class="on">Molecular geometry</button></span>
+<button id="bLP">Show lone pairs: off</button></div>
+<div id="wrap"></div>
+<div class="row"><button id="bRes">Reset view</button><button id="bFs">Fullscreen</button><button id="bZi">Zoom +</button><button id="bZo">Zoom −</button><button id="bAuto">Auto-rotate: on</button>
+<span class="mu leg"><i style="background:#ff9f43"></i>central<i style="background:#4dd8ff"></i>bonded atom<i style="background:#a678ff"></i>lone pair<i style="background:#ffd54a"></i>angle</span></div>
+<div class="card" id="vinfo"></div><p class="mu">Drag to rotate, scroll or use the buttons to zoom. Electron mode shows every domain; molecular mode shows only atoms, and the lone pairs push the bonds into the final shape. Angles shown are ideal values; real angles are slightly compressed by lone pairs.</p></section>
+
+<section id="tbl"><h2>Comparison Table</h2>
+<div class="row"><input id="ts" placeholder="Search shape or AXE…"><select id="tf"></select></div>
+<div class="card tw"><table><thead><tr><th>Hybrid.</th><th>AXE</th><th>Bonding</th><th>Lone</th><th>Electron geometry</th><th>Molecular geometry</th><th>Angles</th><th>Example</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+<section id="quiz"><h2>Practice Quiz</h2><div class="card" id="qbox"></div></section>
+</main>
+<script>
+/* ===== DATA ===== */
+const sub=n=>String(n).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+const axe=(n,e)=>"AX"+(n>1?sub(n):"")+(e?"E"+(e>1?sub(e):""):"");
+// [hyb, bonding, lone, electron geom, molecular geom, angles, example, why]
+const S=[
+["sp",2,0,"Linear","Linear","180°","CO₂","Two domains get as far apart as possible, so they sit opposite each other."],
+["sp²",3,0,"Trigonal Planar","Trigonal Planar","120°","BF₃","Three domains spread out flat in a triangle."],
+["sp²",2,1,"Trigonal Planar","Bent","<120°","SO₂","The lone pair takes one corner of the triangle and squeezes the two bonds below 120°."],
+["sp³",4,0,"Tetrahedral","Tetrahedral","109.5°","CH₄","Four domains point to the corners of a tetrahedron."],
+["sp³",3,1,"Tetrahedral","Trigonal Pyramidal","≈107°","NH₃","One corner is a lone pair; the three atoms form a pyramid and the lone pair pushes them closer."],
+["sp³",2,2,"Tetrahedral","Bent","≈104.5°","H₂O","Two lone pairs repel the bonds more strongly, giving a bent shape."],
+["sp³d",5,0,"Trigonal Bipyramidal","Trigonal Bipyramidal","90°, 120°, 180°","PCl₅","Two axial atoms (180° apart) and three equatorial atoms in a plane (120°)."],
+["sp³d",4,1,"Trigonal Bipyramidal","Seesaw","<90°, <120°, ≈180°","SF₄","The lone pair sits in an equatorial position, where it has more room (fewer 90° repulsions)."],
+["sp³d",3,2,"Trigonal Bipyramidal","T-shaped","≈90°, ≈180°","ClF₃","Two equatorial lone pairs leave three atoms in a T."],
+["sp³d",2,3,"Trigonal Bipyramidal","Linear","180°","XeF₂","Three equatorial lone pairs fill the plane, leaving the two axial atoms in a line."],
+["sp³d²",6,0,"Octahedral","Octahedral","90°, 180°","SF₆","Six domains point along ±x, ±y, ±z."],
+["sp³d²",5,1,"Octahedral","Square Pyramidal","≈90°, ≈180°","BrF₅","One lone pair replaces one vertex; the five atoms form a square pyramid."],
+["sp³d²",4,2,"Octahedral","Square Planar","90°, 180°","XeF₄","Two lone pairs sit opposite each other (180°), leaving a flat square of atoms."]];
+const H={
+"sp":{dom:2,eg:"Linear",ang:"180°",mix:"1 s + 1 p",how:"One s and one p orbital blend into 2 equal sp orbitals pointing in opposite directions."},
+"sp²":{dom:3,eg:"Trigonal Planar",ang:"120°",mix:"1 s + 2 p",how:"One s and two p orbitals blend into 3 sp² orbitals in one plane, 120° apart."},
+"sp³":{dom:4,eg:"Tetrahedral",ang:"109.5°",mix:"1 s + 3 p",how:"One s and three p orbitals blend into 4 sp³ orbitals aimed at the corners of a tetrahedron."},
+"sp³d":{dom:5,eg:"Trigonal Bipyramidal",ang:"90°, 120°, 180°",mix:"1 s + 3 p + 1 d",how:"Adding one d orbital gives 5 hybrids: 2 axial and 3 equatorial. Lone pairs prefer equatorial spots."},
+"sp³d²":{dom:6,eg:"Octahedral",ang:"90°, 180°",mix:"1 s + 3 p + 2 d",how:"Two d orbitals give 6 hybrids along ±x, ±y, ±z. All positions are equivalent, so the first lone pair can go anywhere and the second goes opposite it."}};
+const $=s=>document.querySelector(s),shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const shapesOf=h=>S.filter(s=>s[0]==h);
+/* ===== NAV ===== */
+let cur="home";
+function go(t){cur=t;document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==t));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));
+ if(t=="viz")setTimeout(resize,30);scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+/* ===== HOME & HYBRIDIZATION ===== */
+$("#homeCards").innerHTML=Object.keys(H).map(k=>`<div class="card h" onclick="go('hyb')"><div class="big">${k}</div><span class="tag">${H[k].dom} domains</span><div>${H[k].eg}</div><div class="mu">${shapesOf(k).map(s=>s[4]).join(", ")}</div></div>`).join("");
+$("#hybCards").innerHTML=Object.keys(H).map((k,i)=>{const h=H[k];return `<div class="card h" id="hc${i}"><div class="big">${k}</div>
+<span class="tag">${h.dom} domains</span><span class="tag">${h.dom} hybrid orbitals</span><span class="tag">${h.ang}</span><div>${h.eg}</div>
+<div class="det" onclick="event.stopPropagation()"><p><b>Orbitals mixed:</b> ${h.mix} → ${h.dom} ${k} orbitals.</p><p>${h.how}</p>
+<p><b>Lone pairs:</b> every lone pair uses one hybrid orbital, so it counts as a domain. The electron geometry stays the same, but the molecular geometry only describes the atoms.</p>
+<p><b>Molecular shapes (click to view in 3D):</b></p>${shapesOf(k).map(s=>`<button onclick="view(${S.indexOf(s)})">${axe(s[1],s[2])} ${s[4]}</button> `).join("")}
+<p><b>Knowledge check:</b> how many hybrid orbitals form in ${k}?</p><div>${[2,3,4,5,6].map(n=>`<button onclick="this.className=${n==h.dom?"'ok'":"'no'"};this.parentNode.nextSibling.textContent=${n==h.dom?"'Correct! Hybrid orbitals = electron domains.'":"'Not quite. The number of hybrids equals the number of mixed orbitals.'"}">${n}</button>`).join(" ")}</div><p class="mu"></p></div></div>`}).join("");
+document.querySelectorAll("#hybCards .card").forEach(c=>c.onclick=()=>c.classList.toggle("open"));
+/* ===== SHAPE CARDS & CALCULATOR ===== */
+$("#shapeCards").innerHTML=S.map((s,i)=>`<div class="card"><div class="big">${axe(s[1],s[2])}</div><b>${s[4]}</b> <span class="tag">${s[0]}</span>
+<div class="mu">Bonding pairs: ${s[1]} · Lone pairs: ${s[2]}<br>Electron geometry: ${s[3]}<br>Angles: ${s[5]}<br>Example: ${s[6]}</div><p>${s[7]}</p><button onclick="view(${i})">View in 3D</button></div>`).join("");
+function calc(){const n=+$("#cn").value,e=+$("#ce").value,t=n+e,s=S.find(x=>x[1]==n&&x[2]==e),o=$("#cout");
+ if(!Number.isInteger(n)||!Number.isInteger(e)||n<0||e<0){o.textContent="Enter whole, non-negative numbers.";return}
+ if(t<2||t>6)o.textContent=`Total domains = ${t}. This app covers 2 to 6 domains.`;
+ else if(!s)o.textContent=`${axe(n,e)} (${t} domains) is not a supported combination. Try 5 domains with up to 3 lone pairs, or 6 domains with up to 2.`;
+ else o.innerHTML=`<b>${axe(n,e)}</b> · Total domains = ${t} · Hybridization = ${s[0]} · Electron geometry = ${s[3]} · Molecular geometry = <b>${s[4]}</b> · Angles = ${s[5]} <button onclick="view(${S.indexOf(s)})">View in 3D</button>`}
+$("#cgo").onclick=calc;calc();
+/* ===== TABLE ===== */
+$("#tf").innerHTML='<option value="">All hybridizations</option>'+Object.keys(H).map(k=>`<option>${k}</option>`).join("");
+function tbl(){const q=$("#ts").value.toLowerCase(),f=$("#tf").value;
+ $("#tb").innerHTML=S.filter(s=>(!f||s[0]==f)&&(axe(s[1],s[2])+s[4]+s[3]+s[6]).toLowerCase().includes(q)).map(s=>`<tr><td>${s[0]}</td><td>${axe(s[1],s[2])}</td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td>${s[4]}</td><td>${s[5]}</td><td>${s[6]}</td></tr>`).join("")||'<tr><td colspan="8">No matches</td></tr>'}
+$("#ts").oninput=tbl;$("#tf").onchange=tbl;tbl();
+/* ===== 3D ===== */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z).normalize();
+const D={2:[V(1,0,0),V(-1,0,0)],
+3:[0,1,2].map(i=>V(Math.cos(i*2.0944),0,Math.sin(i*2.0944))),
+4:[V(1,1,1),V(1,-1,-1),V(-1,1,-1),V(-1,-1,1)],
+5:[V(0,1,0),V(0,-1,0),...[0,1,2].map(i=>V(Math.cos(i*2.0944),0,Math.sin(i*2.0944)))], // axial first, then equatorial
+6:[V(1,0,0),V(-1,0,0),V(0,0,1),V(0,0,-1),V(0,1,0),V(0,-1,0)]}; // lone pairs fill from the END of each list
+function sprite(txt,col,sc){const c=document.createElement("canvas");c.width=256;c.height=64;const x=c.getContext("2d");
+ x.font="bold 34px sans-serif";x.textAlign="center";x.fillStyle=col;x.fillText(txt,128,44);
+ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));m.scale.set(sc||1.4,.35,1);return m}
+function M(geo,col,op){return new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:col,transparent:op<1,opacity:op||1,shininess:80}))}
+const UP=new THREE.Vector3(0,1,0);
+function build(g,s,mode,lp,lab){
+ while(g.children.length)g.remove(g.children[0]);
+ const n=s[1],e=s[2],tot=n+e,dirs=D[tot],el=mode=="el";
+ g.add(M(new THREE.SphereGeometry(.45,32,24),0xff9f43));
+ const shown=[];
+ dirs.forEach((d,i)=>{
+  const q=new THREE.Quaternion().setFromUnitVectors(UP,d);
+  if(i<n){const a=M(new THREE.SphereGeometry(.27,24,18),0x4dd8ff);a.position.copy(d).multiplyScalar(1.7);g.add(a);
+   const b=M(new THREE.CylinderGeometry(.06,.06,1.7,12),0xcfd8ff);b.position.copy(d).multiplyScalar(.85);b.quaternion.copy(q);g.add(b);shown.push(i)}
+  else if(el||lp){const l=M(new THREE.SphereGeometry(1,24,16),0xa678ff,.6);l.scale.set(.42,.8,.42);l.quaternion.copy(q);l.position.copy(d).multiplyScalar(.95);g.add(l);if(el)shown.push(i)}
+  if(tot==5&&lab&&(i<n||el||lp)){const t=sprite(i<2?"axial":"equatorial","#ffffff");t.position.copy(d).multiplyScalar(2.25);g.add(t)}});
+ // angle arcs (unique angles, max 3)
+ const seen={};let c=0;const idx=shown.length>1?shown:[];
+ for(let a=0;a<idx.length&&c<3;a++)for(let b=a+1;b<idx.length&&c<3;b++){
+  const d1=dirs[idx[a]],d2=dirs[idx[b]],ang=Math.round(Math.acos(d1.dot(d2))*180/Math.PI*10)/10;if(seen[ang])continue;seen[ang]=1;c++;
+  let pos;
+  if(ang>179){pos=d1.clone().cross(V(.3,.5,.8)).normalize().multiplyScalar(.55)}
+  else{const pts=[];for(let t=0;t<=1;t+=.1)pts.push(d1.clone().lerp(d2,t).normalize().multiplyScalar(.8));
+   g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffd54a})));
+   pos=d1.clone().add(d2).normalize().multiplyScalar(1.05)}
+  const t=sprite((ang==109.5?"109.5":Math.round(ang))+"°","#ffd54a",1);t.position.copy(pos);g.add(t)}}
+function lights(sc){sc.add(new THREE.AmbientLight(0xffffff,.55));const p=new THREE.DirectionalLight(0xffffff,.9);p.position.set(4,6,5);sc.add(p)}
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100),grp=new THREE.Group();
+lights(scene);scene.add(grp);cam.position.z=7;
+const rend=new THREE.WebGLRenderer({antialias:true,alpha:true});rend.setPixelRatio(Math.min(devicePixelRatio,2));$("#wrap").appendChild(rend.domElement);
+let st={i:9,mode:"mo",lp:false,auto:true};
+function resize(){const w=$("#wrap");if(!w.clientWidth)return;rend.setSize(w.clientWidth,w.clientHeight);cam.aspect=w.clientWidth/w.clientHeight;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe($("#wrap"));
+function reset(){grp.rotation.set(.35,.5,0);cam.position.z=7}
+function refresh(){const s=S[st.i],mol=st.mode=="mo";
+ build(grp,s,st.mode,st.lp,true);$("#vs").value=st.i;
+ $("#mEl").classList.toggle("on",!mol);$("#mMo").classList.toggle("on",mol);
+ $("#bLP").textContent="Show lone pairs: "+(st.lp?"on":"off");$("#bLP").style.display=mol?"":"none";
+ $("#vinfo").innerHTML=`<span class="big">${axe(s[1],s[2])}</span> <span class="tag">${s[0]}</span><span class="tag">${s[1]} bonding · ${s[2]} lone</span><br><b>Electron geometry:</b> ${s[3]} (${s[1]+s[2]} domains)<br><b>Molecular geometry:</b> ${s[4]}<br><b>Angles:</b> ${s[5]} · Example: ${s[6]}<br><span class="mu">${s[7]}</span>`}
+function view(i){st.i=i;st.mode="mo";reset();go("viz");refresh()}
+$("#vs").innerHTML=S.map((s,i)=>`<option value="${i}">${axe(s[1],s[2])} ${s[4]} (${s[6]})</option>`).join("");
+$("#vs").onchange=e=>{st.i=+e.target.value;refresh()};
+$("#mEl").onclick=()=>{st.mode="el";refresh()};$("#mMo").onclick=()=>{st.mode="mo";refresh()};
+$("#bLP").onclick=()=>{st.lp=!st.lp;refresh()};
+$("#bRes").onclick=reset;$("#bFs").onclick=()=>{const w=$("#wrap");(document.fullscreenElement?document.exitFullscreen():w.requestFullscreen&&w.requestFullscreen())};
+$("#bZi").onclick=()=>cam.position.z=Math.max(3,cam.position.z-1);$("#bZo").onclick=()=>cam.position.z=Math.min(14,cam.position.z+1);
+$("#bAuto").onclick=()=>{st.auto=!st.auto;$("#bAuto").textContent="Auto-rotate: "+(st.auto?"on":"off")};
+// drag to rotate (mouse + touch), wheel / pinch to zoom
+let ptr={},lastD=0;const cv=rend.domElement;
+cv.onpointerdown=e=>{ptr[e.pointerId]=e;cv.setPointerCapture(e.pointerId);st.drag=1};
+cv.onpointerup=cv.onpointercancel=e=>{delete ptr[e.pointerId];lastD=0;if(!Object.keys(ptr).length)st.drag=0};
+cv.onpointermove=e=>{const p=ptr[e.pointerId];if(!p)return;const k=Object.keys(ptr);
+ if(k.length==2){const o=ptr[k.find(x=>x!=e.pointerId)],d=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);if(lastD)cam.position.z=Math.min(14,Math.max(3,cam.position.z-(d-lastD)*.03));lastD=d}
+ else{grp.rotation.y+=(e.clientX-p.clientX)*.01;grp.rotation.x+=(e.clientY-p.clientY)*.01}ptr[e.pointerId]=e};
+cv.onwheel=e=>{e.preventDefault();cam.position.z=Math.min(14,Math.max(3,cam.position.z+e.deltaY*.005))};
+(function loop(){requestAnimationFrame(loop);if(cur!="viz")return;if(st.auto&&!st.drag)grp.rotation.y+=.004;rend.render(scene,cam)})();
+reset();refresh();
+/* snapshot for quiz: render a shape off-screen and return an image */
+let sr,ss,sg,sc;
+function snap(s){try{if(!sr){sr=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});sr.setSize(300,240);ss=new THREE.Scene();lights(ss);sg=new THREE.Group();ss.add(sg);sc=new THREE.PerspectiveCamera(45,1.25,.1,100);sc.position.z=7}
+ build(sg,s,"mo",false,false);sg.rotation.set(.4,.6,0);sr.setClearColor(0x141b34,1);sr.render(ss,sc);return sr.domElement.toDataURL()}catch(x){return ""}}
+/* ===== QUIZ ===== */
+let Q=[],qi=0,score=0;
+function mkQ(s,type){const ex=s[6],a=axe(s[1],s[2]),pick=(arr,c)=>shuf([...new Set(arr)].filter(x=>x!=c)).slice(0,3);
+ const hy=Object.keys(H),mg=S.map(x=>x[4]),an=S.map(x=>x[5]),ax=S.map(x=>axe(x[1],x[2]));
+ const mk=(q,c,pool,ex2,img)=>({q,c,o:shuf([c,...pick(pool,c)]),x:ex2,img});
+ if(type==0)return mk(`What is the hybridization of the central atom in ${ex}?`,s[0],hy,`${ex} is ${a}: ${s[1]+s[2]} domains, so ${s[0]}.`);
+ if(type==1)return mk(`What is the molecular geometry of ${ex} (${a})?`,s[4],mg,s[7]);
+ if(type==2)return mk(`${ex} has ${s[1]} bonding pairs and ${s[2]} lone pair(s) on the central atom. What is its AXE notation?`,a,ax,`X counts bonded atoms and E counts lone pairs, so ${a}.`);
+ if(type==3)return mk(`How many lone pairs are on the central atom of ${ex}?`,String(s[2]),["0","1","2","3","4"],`${ex} is ${a}, so it has ${s[2]} lone pair(s).`);
+ if(type==4)return mk(`What are the bond angle(s) in ${ex} (${s[4]})?`,s[5],an,`${s[4]} has ${s[5]}.`);
+ return mk(`Identify the molecular geometry shown (lone pairs hidden). Hint: the molecule is ${a}.`,s[4],mg,`This is ${s[4]} (e.g. ${ex}). ${s[7]}`,snap(s))}
+function start(){const need=["PCl₅","SF₄","ClF₃","XeF₂","SF₆","BrF₅","XeF₄"];
+ let list=need.map(x=>mkQ(S.find(s=>s[6]==x),Math.floor(Math.random()*6)));
+ const pool=shuf(S.flatMap(s=>[0,1,2,3,4,5].map(t=>[s,t])));
+ for(const [s,t] of pool){if(list.length>=20)break;const q=mkQ(s,t);if(!list.some(z=>z.q==q.q))list.push(q)}
+ Q=shuf(list);qi=0;score=0;showQ()}
+function showQ(){const b=$("#qbox");
+ if(qi>=Q.length){b.innerHTML=`<div class="big">Score: ${score} / ${Q.length}</div><p>${score>=Q.length*.8?"Excellent work!":"Keep practicing, you’re getting there."}</p><button onclick="start()">Restart quiz</button>`;return}
+ const q=Q[qi];b.innerHTML=`<div class="mu">Question ${qi+1} of ${Q.length} · Score ${score}</div><div class="bar"><i style="width:${qi/Q.length*100}%"></i></div>
+ <h3>${q.q}</h3>${q.img?`<img src="${q.img}" width="300" height="240" style="max-width:100%;border-radius:10px">`:""}
+ ${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<div id="fb"></div>`;
+ b.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{const ok=q.o[+btn.dataset.i]==q.c;if(ok)score++;
+  b.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(q.o[+x.dataset.i]==q.c)x.classList.add("ok")});if(!ok)btn.classList.add("no");
+  $("#fb").innerHTML=`<p><b>${ok?"Correct!":"Not quite."}</b> ${q.x}</p><button id="nx">${qi+1<Q.length?"Next":"See score"}</button>`;$("#nx").onclick=()=>{qi++;showQ()}})}
+start();go("home");
+</script></body></html>

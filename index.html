@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Interactive VSEPR Theory, 3D molecular geometry simulator, hybridization explorer, AXE calculator, and chemistry practice assessment.">
+  <title>VSEPR Lab: Molecular Geometry &amp; Hybridization</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="#home" data-go="home" aria-label="VSEPR Lab home">
+        <img class="brand-icon" src="./assets/icons/favicon.svg" alt="" width="24" height="24">
+        <span class="brand-text">VSEPR Lab</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary sections">
+        <button type="button" class="nav-btn on" data-t="home" aria-current="page">Home</button>
+        <button type="button" class="nav-btn" data-t="theory">VSEPR &amp; Hybridization</button>
+        <button type="button" class="nav-btn" data-t="geometry">Electron vs. Molecular</button>
+        <button type="button" class="nav-btn" data-t="lab">3D Lab</button>
+        <button type="button" class="nav-btn" data-t="reference">Reference</button>
+        <button type="button" class="nav-btn" data-t="practice">Practice Quiz</button>
+        <button type="button" class="nav-btn" data-t="glossary">Glossary</button>
+      </nav>
+
+      <button type="button" class="theme-toggle btn-ghost" id="themeToggle" aria-pressed="false" title="Switch between Dark Lab and Light Lab appearance">
+        <span class="theme-icon" aria-hidden="true">☾</span>
+        <span class="theme-label">Dark Lab</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- ===== 1. HOME / INTRODUCTION ===== -->
+    <section id="home" class="lab-section on" aria-labelledby="home-heading">
+      <div class="hero-panel">
+        <div>
+          <span class="eyebrow">Interactive Chemistry Laboratory</span>
+          <h1 id="home-heading">See how lone pairs <span class="hero-accent">reshape molecules</span></h1>
+          <p class="lead">
+            Electron domains arrange in three dimensions to minimize electrostatic repulsion. Although lone pairs are invisible in a molecule's final atomic shape, they occupy space, compress bond angles, and determine physical properties from polarity to reactivity.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" data-go="lab">Launch 3D VSEPR Lab</button>
+            <button type="button" data-go="theory">Learn VSEPR Theory</button>
+            <button type="button" data-go="practice">Take Practice Quiz</button>
+          </div>
+        </div>
+        <div class="hero-diagram-box" id="homeHeroDiagram"></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:22px;">
+        <article class="card">
+          <h2>Why Molecular Shape Matters</h2>
+          <p>
+            Two molecules can share identical domain counts yet behave completely differently. Carbon dioxide (<span class="mono">CO₂</span>) is linear and nonpolar, whereas water (<span class="mono">H₂O</span>) is bent and strongly polar—a direct result of two non-bonding lone pairs on oxygen.
+          </p>
+          <p class="mu">
+            In chemistry, 3D geometry controls dipole moments, boiling points, acid–base behavior, and how enzymes recognize substrate molecules.
+          </p>
+        </article>
+
+        <article class="card">
+          <h2>Learning Objectives</h2>
+          <ul class="objectives-list">
+            <li>Count bonding domains (<strong>X</strong>) and lone pairs (<strong>E</strong>) to determine steric number (<span class="mono">X + E</span>).</li>
+            <li>Distinguish <strong>electron-domain geometry</strong> from <strong>molecular geometry</strong>.</li>
+            <li>Explain why lone-pair repulsion compresses idealized bond angles (<span class="mono">109.5° → ≈107° → ≈104.5°</span>).</li>
+            <li>Predict shapes across <strong>2 to 6 electron domains</strong> (<span class="mono">sp, sp², sp³, sp³d, sp³d²</span>) using interactive 3D models.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="section-head">
+        <h2>Explore by Electron Domains &amp; Hybridization</h2>
+        <p class="mu">Select any domain family below to inspect its orbital mixing, bond angles, and 3D molecular shapes.</p>
+      </div>
+      <div class="grid" id="homeCards"></div>
+    </section>
+
+    <!-- ===== 2. UNDERSTANDING VSEPR THEORY & HYBRIDIZATION ===== -->
+    <section id="theory" class="lab-section" aria-labelledby="theory-heading">
+      <div class="section-head">
+        <span class="eyebrow">Core Concepts</span>
+        <h2 id="theory-heading">Understanding VSEPR Theory &amp; Hybridization</h2>
+        <p class="lead">
+          <strong>Valence Shell Electron Pair Repulsion (VSEPR)</strong> theory states that regions of negative charge (electron domains) around a central atom repel each other and move as far apart in 3D space as possible.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <article class="card">
+          <h3>1. Bonding Domains vs. Lone Pairs</h3>
+          <p>
+            Every region of valence electron density around the central atom counts as one <strong>electron domain</strong> (steric number):
+          </p>
+          <ul class="objectives-list">
+            <li><strong>Bonding domain (X):</strong> electrons shared between the central atom and one bonded neighbor.</li>
+            <li><strong>Lone pair (E):</strong> a non-bonding pair localized on the central atom only.</li>
+          </ul>
+          <div class="diagram-frame" id="repulsionDiagram"></div>
+        </article>
+
+        <article class="card">
+          <h3>2. Multiple Bonds Count as One Domain</h3>
+          <p>
+            Whether two atoms are connected by a single, double, or triple bond, all shared electrons lie along the <strong>same internuclear direction</strong>. Therefore, a double bond (like <span class="mono">C=O</span> in <span class="mono">CO₂</span>) or triple bond (like <span class="mono">C≡N</span> in <span class="mono">HCN</span>) counts as just <strong>one bonding domain</strong>.
+          </p>
+          <div class="diagram-frame" id="multipleBondDiagram"></div>
+        </article>
+      </div>
+
+      <div class="callout">
+        <strong>Repulsion Strength Rule:</strong> Because a lone pair is attracted by only one nucleus, its orbital spreads wider near the central atom than a shared bonding pair. Repulsion decreases in the order:
+        <span class="mono">Lone Pair–Lone Pair (LP–LP) &gt; Lone Pair–Bonding Pair (LP–BP) &gt; Bonding Pair–Bonding Pair (BP–BP)</span>.
+      </div>
+
+      <div class="section-head" style="margin-top:26px;">
+        <h2>Hybridization Explorer &amp; Learning Mode</h2>
+        <p class="mu">Expand a card to inspect orbital mixing, test your understanding with the knowledge check, and launch shapes in 3D.</p>
+      </div>
+
+      <div class="grid" id="hybCards"></div>
+
+      <div class="callout warn" style="margin-top:20px;">
+        <strong>Modern Chemistry Note on <span class="mono">sp³d</span> &amp; <span class="mono">sp³d²</span>:</strong>
+        In introductory and high-school curricula, <span class="mono">sp³d</span> and <span class="mono">sp³d²</span> are widely used labels for 5- and 6-domain VSEPR families. Modern quantum calculations show that main-group hypervalent molecules (such as <span class="mono">PCl₅</span> and <span class="mono">SF₆</span>) rely primarily on delocalized multi-center (3-center 4-electron) bonding with very little d-orbital mixing, while their VSEPR 3D shapes remain exactly trigonal bipyramidal and octahedral.
+      </div>
+    </section>
+
+    <!-- ===== 3. ELECTRON GEOMETRY VS MOLECULAR GEOMETRY + AXE CALCULATOR ===== -->
+    <section id="geometry" class="lab-section" aria-labelledby="geometry-heading">
+      <div class="section-head">
+        <span class="eyebrow">Shape Classification</span>
+        <h2 id="geometry-heading">Electron Geometry vs. Molecular Geometry</h2>
+        <p class="lead">
+          Never confuse where <em>electron clouds</em> point with where <em>atoms</em> sit. Lone pairs shape the geometry invisibly through repulsion, yet only atomic nuclei are named in the molecular geometry.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <article class="card">
+          <h3>Electron-Domain Geometry</h3>
+          <p>Determined solely by the <strong>total steric number (<span class="mono">X + E</span>)</strong>.</p>
+          <p class="mu">Includes every bonding domain AND every lone pair. For example, <span class="mono">CH₄</span>, <span class="mono">NH₃</span>, and <span class="mono">H₂O</span> all have 4 electron domains, so all three share a <strong>Tetrahedral</strong> electron-domain geometry.</p>
+        </article>
+        <article class="card">
+          <h3>Molecular Geometry</h3>
+          <p>Describes only the <strong>positions of the bonded atoms (<span class="mono">X</span>)</strong>.</p>
+          <p class="mu">Replacing bonded atoms with lone pairs changes the visible shape name and compresses adjacent bond angles: <span class="mono">CH₄</span> (Tetrahedral, 109.5°) &rarr; <span class="mono">NH₃</span> (Trigonal Pyramidal, ≈107°) &rarr; <span class="mono">H₂O</span> (Bent, ≈104.5°).</p>
+        </article>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px;">
+        <article class="card">
+          <h3>4-Domain Lone-Pair Compression</h3>
+          <div class="diagram-frame" id="fourDomainComparison"></div>
+        </article>
+        <article class="card">
+          <h3>5-Domain Equatorial Lone-Pair Rule</h3>
+          <div class="diagram-frame" id="fiveDomainComparison"></div>
+        </article>
+      </div>
+
+      <article class="card" style="margin-bottom:24px;">
+        <h2>AXE Calculator</h2>
+        <p class="mu">Enter bonding domains (<strong>X</strong>) and lone pairs (<strong>E</strong>) on the central atom, or select a preset molecule.</p>
+        <div class="calc-controls">
+          <div class="field-group">
+            <label for="cn">Bonding domains (X)</label>
+            <input id="cn" class="num-input" type="number" min="0" max="8" value="4">
+          </div>
+          <div class="field-group">
+            <label for="ce">Lone pairs (E)</label>
+            <input id="ce" class="num-input" type="number" min="0" max="8" value="1">
+          </div>
+          <button type="button" class="btn-primary" id="cgo">Calculate</button>
+        </div>
+        <div class="row" id="axePresets" aria-label="AXE quick presets"></div>
+        <div class="calc-result" id="cout" aria-live="polite"></div>
+      </article>
+
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <h2 style="margin:0;">Molecular Shapes</h2>
+        <div class="seg" id="shapeDomainFilter" role="group" aria-label="Filter shapes by electron domains">
+          <button type="button" class="on" data-dom="all">All (13)</button>
+          <button type="button" data-dom="2">2</button>
+          <button type="button" data-dom="3">3</button>
+          <button type="button" data-dom="4">4</button>
+          <button type="button" data-dom="5">5</button>
+          <button type="button" data-dom="6">6</button>
+        </div>
+      </div>
+      <div class="grid" id="shapeCards"></div>
+    </section>
+
+    <!-- ===== 4. INTERACTIVE 3D VSEPR LABORATORY ===== -->
+    <section id="lab" class="lab-section" aria-labelledby="lab-heading">
+      <div class="section-head">
+        <span class="eyebrow">Interactive Simulation</span>
+        <h2 id="lab-heading">3D VSEPR Laboratory</h2>
+        <p class="mu">Rotate, zoom, toggle between Electron and Molecular geometry, add or remove lone pairs, and compare idealized vs. lone-pair compressed angles.</p>
+      </div>
+
+      <div class="lab-shell">
+        <div>
+          <div class="lab-toolbar">
+            <label for="vs" class="sr-only">Select molecular geometry</label>
+            <select id="vs" aria-label="Select molecular configuration"></select>
+
+            <span class="seg" role="group" aria-label="Geometry display mode">
+              <button type="button" id="mEl">Electron geometry</button>
+              <button type="button" id="mMo" class="on">Molecular geometry</button>
+            </span>
+
+            <button type="button" id="bLP" aria-pressed="false">Show lone pairs: off</button>
+          </div>
+
+          <div class="stepper-panel">
+            <div class="stepper">
+              <span style="font-size:13.5px;font-weight:600;">Bonded atoms (X):</span>
+              <button type="button" class="btn-sm" id="labXMinus" aria-label="Decrease bonded atoms">−</button>
+              <span class="stepper-val" id="labXVal">2</span>
+              <button type="button" class="btn-sm" id="labXPlus" aria-label="Increase bonded atoms">+</button>
+            </div>
+            <div class="stepper">
+              <span style="font-size:13.5px;font-weight:600;">Lone pairs (E):</span>
+              <button type="button" class="btn-sm" id="labEMinus" aria-label="Decrease lone pairs">−</button>
+              <span class="stepper-val" id="labEVal">3</span>
+              <button type="button" class="btn-sm" id="labEPlus" aria-label="Increase lone pairs">+</button>
+            </div>
+            <span class="seg" role="group" aria-label="Bond angle model">
+              <button type="button" id="aObs" class="on" title="Applies realistic lone-pair compression">Observed angles</button>
+              <button type="button" id="aIdl" title="Uses pure idealized electron-domain angles">Idealized</button>
+            </span>
+          </div>
+          <div id="stepperMsg" class="mu" style="min-height:1.2em;font-size:13px;margin-bottom:6px;" aria-live="polite"></div>
+
+          <div id="wrap" tabindex="0" role="application" aria-label="Interactive 3D molecule viewer">
+            <div class="stage-badge" id="stageBadge">AX₂E₃ · Linear</div>
+            <div class="stage-kbd-hint">Drag / Arrow keys to rotate · Scroll / + − to zoom · R to reset</div>
+          </div>
+
+          <div class="row" id="labControlsRow" style="margin-top:10px;">
+            <button type="button" class="btn-sm" id="bRes">Reset view</button>
+            <button type="button" class="btn-sm" id="bZi">Zoom +</button>
+            <button type="button" class="btn-sm" id="bZo">Zoom −</button>
+            <button type="button" class="btn-sm" id="bAuto" aria-pressed="true">Auto-rotate: on</button>
+            <button type="button" class="btn-sm" id="bLab" aria-pressed="true">Labels &amp; angles: on</button>
+            <button type="button" class="btn-sm" id="bMult" style="display:none;">Double bonds (σ+π): on</button>
+            <button type="button" class="btn-sm" id="bFs">Fullscreen</button>
+          </div>
+
+          <div class="leg" aria-label="Color legend">
+            <span class="leg-item"><i class="leg-dot" style="background:#ff9f43"></i>Central atom</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#4dd8ff"></i>Bonded atom</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#a678ff"></i>Lone pair orbital</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#ffd54a"></i>Bond angle</span>
+          </div>
+        </div>
+
+        <aside class="stack">
+          <div class="card" id="vinfo" aria-live="polite"></div>
+          <div class="card">
+            <h3>How to Read This Simulation</h3>
+            <p class="mu" style="font-size:13.5px;">
+              <strong>Electron geometry</strong> displays all bonding pairs and lone-pair clouds at idealized electron-domain positions.
+              <strong>Molecular geometry</strong> focuses on atomic positions and allows toggling between <strong>Observed angles</strong> (showing realistic compression by lone pairs) and <strong>Idealized</strong> domain angles.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== 5. MOLECULAR GEOMETRY REFERENCE & COMPARISON TABLE ===== -->
+    <section id="reference" class="lab-section" aria-labelledby="reference-heading">
+      <div class="section-head">
+        <span class="eyebrow">Complete VSEPR Atlas</span>
+        <h2 id="reference-heading">Molecular Geometry Reference</h2>
+        <p class="lead">
+          All 13 VSEPR geometries across 2 to 6 electron domains. Compare spatial arrangements, ideal vs. approximate observed angles, and examples—or click any card or table row to inspect in 3D.
+        </p>
+      </div>
+
+      <div class="row" style="justify-content:space-between;margin-bottom:14px;">
+        <span class="mu">Filter reference cards by total electron domains:</span>
+        <div class="seg" id="refDomainFilter" role="group" aria-label="Filter reference geometries by domains">
+          <button type="button" class="on" data-dom="all">All (13)</button>
+          <button type="button" data-dom="2">2</button>
+          <button type="button" data-dom="3">3</button>
+          <button type="button" data-dom="4">4</button>
+          <button type="button" data-dom="5">5</button>
+          <button type="button" data-dom="6">6</button>
+        </div>
+      </div>
+
+      <div class="grid" id="refCards" style="margin-bottom:28px;"></div>
+
+      <div class="section-head">
+        <h2>Comparison Table</h2>
+        <p class="mu">Search by geometry, AXE notation, hybridization, or example molecule. Click any row to open it in the 3D Lab.</p>
+      </div>
+
+      <div class="row">
+        <label for="ts" class="sr-only">Search shape, AXE, or example</label>
+        <input id="ts" type="search" placeholder="Search shape, AXE, or example…" style="min-width:240px;">
+        <label for="tf" class="sr-only">Filter by hybridization</label>
+        <select id="tf"></select>
+      </div>
+
+      <div class="card tw">
+        <table>
+          <thead>
+            <tr>
+              <th>Hybrid.</th>
+              <th>AXE</th>
+              <th>Bonding (X)</th>
+              <th>Lone (E)</th>
+              <th>Electron geometry</th>
+              <th>Molecular geometry</th>
+              <th>Angles</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 6. PRACTICE & ASSESSMENT ===== -->
+    <section id="practice" class="lab-section" aria-labelledby="practice-heading">
+      <div class="section-head">
+        <span class="eyebrow">Formative Assessment</span>
+        <h2 id="practice-heading">Practice &amp; Assessment</h2>
+        <p class="lead">
+          Test your ability to determine steric number, AXE notation, hybridization, lone pairs, bond angles, and 3D molecular shape—with immediate explanations after every question.
+        </p>
+      </div>
+
+      <div class="row" style="margin-bottom:14px;">
+        <label for="quizScope" class="sr-only">Quiz topic</label>
+        <select id="quizScope" aria-label="Quiz topic focus">
+          <option value="all">All VSEPR Topics (2–6 Domains)</option>
+          <option value="basic">Core Octet (2–4 Domains: sp–sp³)</option>
+          <option value="hypervalent">Expanded Octet (5–6 Domains: sp³d–sp³d²)</option>
+          <option value="visual">Visual 3D Shape Identification</option>
+        </select>
+
+        <label for="quizCount" class="sr-only">Question count</label>
+        <select id="quizCount" aria-label="Number of questions">
+          <option value="20" selected>20 Questions (Full Assessment)</option>
+          <option value="8">8 Questions (Quick Drill)</option>
+        </select>
+
+        <button type="button" class="btn-sm" id="quizRestartTop">New Question Set</button>
+      </div>
+
+      <div class="card quiz-shell" id="qbox"></div>
+    </section>
+
+    <!-- ===== 7. SCIENTIFIC REFERENCE & GLOSSARY ===== -->
+    <section id="glossary" class="lab-section" aria-labelledby="glossary-heading">
+      <div class="section-head">
+        <span class="eyebrow">Quick Study Guide</span>
+        <h2 id="glossary-heading">Scientific Reference &amp; Terminology</h2>
+        <p class="lead">Key formulas, systematic prediction steps, and accurate definitions for high-school and introductory college chemistry.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:22px;">
+        <article class="card">
+          <h3>5-Step Method to Predict Molecular Geometry</h3>
+          <ol class="objectives-list">
+            <li><strong>Draw the Lewis structure</strong> and count valence electrons around the central atom.</li>
+            <li><strong>Find the steric number:</strong> <span class="mono">SN = X + E</span> (count each single, double, or triple bond as 1 bonding domain <span class="mono">X</span>, plus each lone pair <span class="mono">E</span>).</li>
+            <li><strong>Identify Electron-Domain Geometry</strong> from <span class="mono">SN</span> (2 Linear, 3 Trigonal Planar, 4 Tetrahedral, 5 Trigonal Bipyramidal, 6 Octahedral).</li>
+            <li><strong>Minimize Repulsion:</strong> For 5 domains, place lone pairs in equatorial spots; for 6 domains with 2 lone pairs, place them 180° apart.</li>
+            <li><strong>Name the Molecular Geometry</strong> using only the bonded atoms (<span class="mono">X</span>) and note angle compression if lone pairs break symmetry.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h3>Worked Examples</h3>
+          <p><strong>Example A — Water (<span class="mono">H₂O</span>):</strong> Oxygen has 2 single bonds (<span class="mono">X = 2</span>) and 2 lone pairs (<span class="mono">E = 2</span>). Steric number = 4 &rarr; <strong>Tetrahedral</strong> electron geometry (<span class="mono">sp³</span>). Ignoring lone pairs leaves a <strong>Bent</strong> molecular shape compressed from 109.5° to <strong>≈104.5°</strong>.</p>
+          <p><strong>Example B — Sulfur Tetrafluoride (<span class="mono">SF₄</span>):</strong> Sulfur has 4 S–F bonds (<span class="mono">X = 4</span>) and 1 lone pair (<span class="mono">E = 1</span>). Steric number = 5 &rarr; <strong>Trigonal Bipyramidal</strong> electron geometry (<span class="mono">sp³d</span>). Placing the lone pair equatorially minimizes 90° repulsions and yields a <strong>Seesaw</strong> shape.</p>
+        </article>
+      </div>
+
+      <div class="grid" id="glossaryGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    VSEPR Lab — Interactive 3D Molecular Geometry &amp; Hybridization Education Platform · Static Web Application Ready for GitHub Pages
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

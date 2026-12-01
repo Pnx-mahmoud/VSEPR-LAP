@@ -1,0 +1,16 @@
+{
+  "name": "vsepr-lab",
+  "version": "1.0.0",
+  "description": "Interactive VSEPR Theory, Molecular Geometry, and Hybridization educational web laboratory",
+  "type": "module",
+  "scripts": {
+    "bundle:three": "node scripts/bundle-three.mjs",
+    "test": "node scripts/test.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.187.0"
+  }
+}
